@@ -10,6 +10,7 @@ dependencies {
     compileOnly('com.github.GTNewHorizons:Mobs-Info:0.6.0-GTNH:dev')
     compileOnly('openperipheral:OpenPeripheralCore-API:3.4.1')
     compileOnly("ganymedes01.etfuturum:Et-Futurum-Requiem:2.6.48-GTNH:dev") { transitive = false }
+    compileOnly(rfg.deobf('maven.modrinth:journeymap:5.2.24'))
 
     devOnlyNonPublishable("com.github.GTNewHorizons:AdventureBackpack2:1.5.0-GTNH:dev") { transitive = false }
     devOnlyNonPublishable("com.github.GTNewHorizons:Baubles-Expanded:2.3.0-GTNH:dev") { transitive = false }

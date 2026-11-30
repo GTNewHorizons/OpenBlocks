@@ -18,6 +18,7 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IChatComponent;
@@ -34,6 +35,7 @@ import openblocks.Config;
 import openblocks.api.GraveRetrievedEvent;
 import openblocks.common.GraveAutoEquip;
 import openblocks.common.GraveSlotOrigin;
+import openblocks.events.GraveRetrievedNetworkEvent;
 import openmods.api.IActivateAwareTile;
 import openmods.api.IAddAwareTile;
 import openmods.api.INeighbourAwareTile;
@@ -350,6 +352,18 @@ public class TileEntityGrave extends SyncedTileEntity
     private void fireRetrievedEvent(EntityPlayer player, GraveRetrievedEvent.Type type) {
         MinecraftForge.EVENT_BUS
                 .post(new GraveRetrievedEvent(player, type, ownerId, deathTime, xCoord, yCoord, zCoord));
+        notifyOwnerClient();
+    }
+
+    private void notifyOwnerClient() {
+        if (ownerId == null || deathTime == GraveRetrievedEvent.UNKNOWN_DEATH_TIME) return;
+        for (final EntityPlayerMP player : MinecraftServer.getServer().getConfigurationManager().playerEntityList) {
+            if (ownerId.equals(player.getGameProfile().getId())) {
+                new GraveRetrievedNetworkEvent(ownerId, worldObj.provider.dimensionId, deathTime, xCoord, zCoord)
+                        .sendToPlayer(player);
+                return;
+            }
+        }
     }
 
     private void ohNoes(EntityPlayer player) {
