@@ -56,24 +56,29 @@ public class EntityHangGlider extends Entity implements IEntityAdditionalSpawnDa
 
     private static final boolean isBackhandLoaded = Loader.isModLoaded("backhand");
 
-    private static final Map<EntityPlayer, EntityHangGlider> gliderMap = new HashMap<>();
+    private static final Map<EntityPlayer, EntityHangGlider> clientGliders = new HashMap<>();
+    private static final Map<EntityPlayer, EntityHangGlider> serverGliders = new HashMap<>();
 
     private static final HashSet<Integer> noThermalRiseDimensions = new HashSet<>();
 
     private IVarioController varioControl = IVarioController.NULL;
 
+    private static Map<EntityPlayer, EntityHangGlider> gliders(World world) {
+        return world.isRemote ? clientGliders : serverGliders;
+    }
+
     public static boolean isEntityHoldingGlider(Entity player) {
-        EntityHangGlider glider = gliderMap.get(player);
+        EntityHangGlider glider = gliders(player.worldObj).get(player);
         return glider != null;
     }
 
     public static boolean isGliderDeployed(Entity player) {
-        EntityHangGlider glider = gliderMap.get(player);
+        EntityHangGlider glider = gliders(player.worldObj).get(player);
         return glider != null && glider.isDeployed();
     }
 
     public static EntityHangGlider getEntityHangGlider(Entity player) {
-        return gliderMap.get(player);
+        return gliders(player.worldObj).get(player);
     }
 
     private static boolean isGliderValid(EntityPlayer player, EntityHangGlider glider) {
@@ -94,18 +99,18 @@ public class EntityHangGlider extends Entity implements IEntityAdditionalSpawnDa
 
     @SideOnly(Side.CLIENT)
     public static void updateGliders(World worldObj) {
-        List<Map.Entry<EntityPlayer, EntityHangGlider>> gliders = new ArrayList<>(gliderMap.entrySet());
+        List<Map.Entry<EntityPlayer, EntityHangGlider>> gliders = new ArrayList<>(clientGliders.entrySet());
 
         for (Map.Entry<EntityPlayer, EntityHangGlider> e : gliders) {
             EntityPlayer player = e.getKey();
             EntityHangGlider glider = e.getValue();
-            if (gliderMap.get(player) != glider) continue;
+            if (clientGliders.get(player) != glider) continue;
 
             if (isGliderValid(player, glider)) {
                 glider.fixPositions(player, true);
             } else {
-                if (gliderMap.get(player) == glider) {
-                    gliderMap.remove(player);
+                if (clientGliders.get(player) == glider) {
+                    clientGliders.remove(player);
                 }
 
                 glider.setDeadUnsafe();
@@ -122,6 +127,7 @@ public class EntityHangGlider extends Entity implements IEntityAdditionalSpawnDa
 
     public EntityHangGlider(World world) {
         super(world);
+        this.ignoreFrustumCheck = true;
         this.noiseGen = new NoiseGeneratorPerlin(new Random(world.getCurrentDate().get(Calendar.DAY_OF_YEAR)), 2);
 
         if (noThermalRiseDimensions.isEmpty()) {
@@ -144,7 +150,7 @@ public class EntityHangGlider extends Entity implements IEntityAdditionalSpawnDa
 
         if (e instanceof EntityPlayer) {
             player = (EntityPlayer) e;
-            gliderMap.put(player, this);
+            gliders(worldObj).put(player, this);
 
             if (OpenMods.proxy.isClientPlayer(player)) varioControl = Vario.instance.acquire();
 
@@ -160,7 +166,7 @@ public class EntityHangGlider extends Entity implements IEntityAdditionalSpawnDa
             data.writeInt(-42);
         } else {
             data.writeInt(player.getEntityId());
-            gliderMap.put(player, this);
+            gliders(worldObj).put(player, this);
         }
     }
 
@@ -193,9 +199,11 @@ public class EntityHangGlider extends Entity implements IEntityAdditionalSpawnDa
         }
 
         if (isDead) {
-            gliderMap.remove(player);
+            gliders(worldObj).remove(player, this);
             return;
         }
+
+        if (worldObj.isRemote && clientGliders.get(player) != this) return;
 
         varioControl.keepAlive();
 
@@ -329,7 +337,7 @@ public class EntityHangGlider extends Entity implements IEntityAdditionalSpawnDa
 
     @Override
     public void setDead() {
-        gliderMap.remove(player);
+        gliders(worldObj).remove(player, this);
         setDeadUnsafe();
     }
 
