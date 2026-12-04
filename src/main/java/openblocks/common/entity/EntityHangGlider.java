@@ -127,6 +127,7 @@ public class EntityHangGlider extends Entity implements IEntityAdditionalSpawnDa
 
     public EntityHangGlider(World world) {
         super(world);
+        this.ignoreFrustumCheck = true;
         this.noiseGen = new NoiseGeneratorPerlin(new Random(world.getCurrentDate().get(Calendar.DAY_OF_YEAR)), 2);
 
         if (noThermalRiseDimensions.isEmpty()) {
