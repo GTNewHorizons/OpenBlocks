@@ -46,9 +46,12 @@ public class TileEntityTrophyRenderer extends TileEntitySpecialRenderer {
                     RenderUtils.enableLightmap();
 
                     synchronized (entity) {
-                        entity.worldObj = renderWorld;
-                        renderer.doRender(entity, 0, 0, 0, 0, 0);
-                        entity.worldObj = null;
+                        try {
+                            entity.worldObj = renderWorld;
+                            renderer.doRender(entity, 0, 0, 0, 0, 0);
+                        } finally {
+                            entity.worldObj = null;
+                        }
                     }
 
                     GL11.glPopAttrib();
