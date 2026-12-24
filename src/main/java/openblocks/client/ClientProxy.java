@@ -107,13 +107,14 @@ import openmods.renderer.RotatedBlockRenderer;
 
 public class ClientProxy implements IOpenBlocksProxy {
 
-    public ClientProxy() {}
-
     private static final ResourceLocation RADIO_VILLAGER_TEXTURE = new ResourceLocation(
             "openblocks",
             "textures/models/king-ish.png");
 
+    private final HangGliderManager hangGliderManager = new HangGliderManager();
     private JMDeathpointRemover jmDeathpointRemover;
+
+    public ClientProxy() {}
 
     public static class Icons {
 
@@ -147,6 +148,8 @@ public class ClientProxy implements IOpenBlocksProxy {
     @Override
     public void init() {
         FMLCommonHandler.instance().bus().register(new ClientTickHandler());
+        FMLCommonHandler.instance().bus().register(hangGliderManager);
+        MinecraftForge.EVENT_BUS.register(hangGliderManager);
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new EntityMiniMe.OwnerChangeHandler());
         if (ModPresence.JOURNEYMAP_WAYPOINT_API) {
@@ -328,5 +331,10 @@ public class ClientProxy implements IOpenBlocksProxy {
     public void spawnParticleSpray(World worldObj, IIcon icon, double x, double y, double z, float scale, float gravity,
             Vec3 velocity) {
         if (icon != null) spawnParticle(new FXLiquidSpray(worldObj, icon, x, y, z, scale, gravity, velocity));
+    }
+
+    @Override
+    public HangGliderManager getHangGliderManager() {
+        return hangGliderManager;
     }
 }

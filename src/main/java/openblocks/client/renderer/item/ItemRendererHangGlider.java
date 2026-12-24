@@ -10,7 +10,7 @@ import net.minecraftforge.client.IItemRenderer;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
-import openblocks.common.entity.EntityHangGlider;
+import openblocks.OpenBlocks;
 import openmods.utils.TextureUtils;
 
 public class ItemRendererHangGlider implements IItemRenderer {
@@ -28,7 +28,7 @@ public class ItemRendererHangGlider implements IItemRenderer {
     @Override
     public void renderItem(ItemRenderType type, ItemStack stack, Object... data) {
         EntityLivingBase par1EntityLiving = (EntityLivingBase) data[1];
-        if (EntityHangGlider.isEntityHoldingGlider(par1EntityLiving)) return;
+        if (OpenBlocks.proxy.getHangGliderManager().getGlider(par1EntityLiving) != null) return;
         IIcon icon = par1EntityLiving.getItemIcon(stack, 0);
 
         if (icon == null) return;
