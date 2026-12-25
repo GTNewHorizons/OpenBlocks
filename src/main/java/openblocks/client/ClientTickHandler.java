@@ -15,11 +15,4 @@ public class ClientTickHandler {
             OpenBlocks.proxy.getHangGliderManager().updateGliders();
         }
     }
-
-    @SubscribeEvent
-    public void onClientTick(TickEvent.ClientTickEvent evt) {
-        if (evt.phase == Phase.START && SoundEventsManager.isPlayerWearingGlasses()) {
-            SoundEventsManager.instance.tickUpdate();
-        }
-    }
 }

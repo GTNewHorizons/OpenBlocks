@@ -112,6 +112,7 @@ public class ClientProxy implements IOpenBlocksProxy {
             "textures/models/king-ish.png");
 
     private final HangGliderManager hangGliderManager = new HangGliderManager();
+    private final SoundEventsManager soundEventsManager = new SoundEventsManager();
     private JMDeathpointRemover jmDeathpointRemover;
 
     public ClientProxy() {}
@@ -171,7 +172,7 @@ public class ClientProxy implements IOpenBlocksProxy {
 
     @Override
     public void postInit() {
-        SoundEventsManager.instance.init();
+        soundEventsManager.init();
     }
 
     @Override
@@ -270,7 +271,8 @@ public class ClientProxy implements IOpenBlocksProxy {
         }
 
         if (OpenBlocks.Items.sonicGlasses != null) {
-            MinecraftForge.EVENT_BUS.register(SoundEventsManager.instance);
+            FMLCommonHandler.instance().bus().register(soundEventsManager);
+            MinecraftForge.EVENT_BUS.register(soundEventsManager);
         }
 
         if (OpenBlocks.Items.craneBackpack != null) {
