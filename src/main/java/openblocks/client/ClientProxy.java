@@ -23,6 +23,7 @@ import openblocks.OpenBlocks;
 import openblocks.client.bindings.KeyInputHandler;
 import openblocks.client.fx.FXLiquidSpray;
 import openblocks.client.model.ModelCraneBackpack;
+import openblocks.client.renderer.HeightMapRenderer;
 import openblocks.client.renderer.block.BlockCanvasRenderer;
 import openblocks.client.renderer.block.BlockGuideRenderer;
 import openblocks.client.renderer.block.BlockPaintCanRenderer;
@@ -112,6 +113,7 @@ public class ClientProxy implements IOpenBlocksProxy {
             "textures/models/king-ish.png");
 
     private final HangGliderManager hangGliderManager = new HangGliderManager();
+    private final HeightMapRenderer heightMapRenderer = new HeightMapRenderer();
     private final SoundEventsManager soundEventsManager = new SoundEventsManager();
     private JMDeathpointRemover jmDeathpointRemover;
 
@@ -150,6 +152,8 @@ public class ClientProxy implements IOpenBlocksProxy {
     public void init() {
         FMLCommonHandler.instance().bus().register(hangGliderManager);
         MinecraftForge.EVENT_BUS.register(hangGliderManager);
+        FMLCommonHandler.instance().bus().register(heightMapRenderer);
+        MinecraftForge.EVENT_BUS.register(heightMapRenderer);
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new EntityMiniMe.OwnerChangeHandler());
         if (ModPresence.JOURNEYMAP_WAYPOINT_API) {
@@ -337,5 +341,10 @@ public class ClientProxy implements IOpenBlocksProxy {
     @Override
     public HangGliderManager getHangGliderManager() {
         return hangGliderManager;
+    }
+
+    @Override
+    public HeightMapRenderer getHeightMapRenderer() {
+        return heightMapRenderer;
     }
 }

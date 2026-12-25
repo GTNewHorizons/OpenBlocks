@@ -7,6 +7,8 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.TextureUtil;
+import net.minecraftforge.event.world.WorldEvent;
 
 import org.lwjgl.opengl.GL11;
 
@@ -14,15 +16,13 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.network.FMLNetworkEvent;
 import openblocks.common.HeightMapData;
 import openmods.renderer.DynamicTextureAtlas;
 import openmods.renderer.DynamicTextureAtlas.AtlasCell;
 
 public class HeightMapRenderer {
-
-    public static final HeightMapRenderer instance = new HeightMapRenderer();
-
-    private HeightMapRenderer() {}
 
     public static final double PLANE_HEIGHT = 1.0 / 64.0;
 
@@ -49,6 +49,13 @@ public class HeightMapRenderer {
             if (displayList != null) {
                 GL11.glDeleteLists(displayList, 1);
                 displayList = null;
+            }
+
+            if (atlas != null) {
+                // DynamicTextureAtlas can't be disposed and hides its texture, so get the id by binding it
+                atlas.bind();
+                TextureUtil.deleteTexture(GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D));
+                atlas = null;
             }
         }
 
@@ -178,9 +185,22 @@ public class HeightMapRenderer {
 
     private final Map<Integer, MapRenderData> cache = Maps.newHashMap();
 
-    @Override
-    protected void finalize() throws Throwable {
-        for (MapRenderData data : cache.values()) data.free();
+    @SubscribeEvent
+    public void onWorldUnload(WorldEvent.Unload evt) {
+        if (evt.world.isRemote) clearCache();
+    }
+
+    @SubscribeEvent
+    public void onDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent evt) {
+        // event is fired from the network thread
+        Minecraft.getMinecraft().func_152344_a(this::clearCache);
+    }
+
+    private void clearCache() {
+        synchronized (cache) {
+            for (final MapRenderData data : cache.values()) data.free();
+            cache.clear();
+        }
     }
 
     public void render(int mapId, HeightMapData data) {

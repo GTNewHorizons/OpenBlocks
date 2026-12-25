@@ -6,6 +6,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fluids.Fluid;
 
 import openblocks.client.HangGliderManager;
+import openblocks.client.renderer.HeightMapRenderer;
 import openmods.api.IProxy;
 
 public interface IOpenBlocksProxy extends IProxy {
@@ -20,4 +21,7 @@ public interface IOpenBlocksProxy extends IProxy {
 
     /** Client only, null on a dedicated server. */
     HangGliderManager getHangGliderManager();
+
+    /** Client only, null on a dedicated server. */
+    HeightMapRenderer getHeightMapRenderer();
 }
