@@ -148,7 +148,6 @@ public class ClientProxy implements IOpenBlocksProxy {
 
     @Override
     public void init() {
-        FMLCommonHandler.instance().bus().register(new ClientTickHandler());
         FMLCommonHandler.instance().bus().register(hangGliderManager);
         MinecraftForge.EVENT_BUS.register(hangGliderManager);
         MinecraftForge.EVENT_BUS.register(this);

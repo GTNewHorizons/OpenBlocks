@@ -10,6 +10,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.event.world.WorldEvent;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent;
 import openblocks.common.entity.EntityHangGlider;
 
@@ -28,9 +29,10 @@ public class HangGliderManager {
         }
     }
 
-    public void updateGliders() {
-        for (final EntityHangGlider glider : new ArrayList<>(glidersByPlayerId.values())) {
-            glider.followPlayer();
+    @SubscribeEvent
+    public void onRenderTickStart(TickEvent.RenderTickEvent event) {
+        if (event.phase == TickEvent.Phase.START && Minecraft.getMinecraft().theWorld != null) {
+            updateGliders();
         }
     }
 
@@ -45,6 +47,12 @@ public class HangGliderManager {
     public void onDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
         // event is fired from the network thread
         Minecraft.getMinecraft().func_152344_a(this::clear);
+    }
+
+    private void updateGliders() {
+        for (final EntityHangGlider glider : new ArrayList<>(glidersByPlayerId.values())) {
+            glider.followPlayer();
+        }
     }
 
     private void removeGliders(World world) {
