@@ -105,7 +105,7 @@ public class EntityHangGlider extends Entity implements IEntityAdditionalSpawnDa
 
         if (e instanceof EntityPlayer) {
             player = (EntityPlayer) e;
-            OpenBlocks.proxy.getHangGliderManager().register(player, this);
+            OpenBlocks.clientProxy().getHangGliderManager().register(player, this);
 
             if (OpenMods.proxy.isClientPlayer(player)) varioControl = Vario.instance.acquire();
 
@@ -157,7 +157,7 @@ public class EntityHangGlider extends Entity implements IEntityAdditionalSpawnDa
             return;
         }
 
-        if (worldObj.isRemote && OpenBlocks.proxy.getHangGliderManager().getGlider(player) != this) return;
+        if (worldObj.isRemote && OpenBlocks.clientProxy().getHangGliderManager().getGlider(player) != this) return;
 
         varioControl.keepAlive();
 
@@ -304,7 +304,7 @@ public class EntityHangGlider extends Entity implements IEntityAdditionalSpawnDa
 
     private void unregister() {
         if (worldObj.isRemote && player != null) {
-            OpenBlocks.proxy.getHangGliderManager().unregister(player, this);
+            OpenBlocks.clientProxy().getHangGliderManager().unregister(player, this);
         }
     }
 

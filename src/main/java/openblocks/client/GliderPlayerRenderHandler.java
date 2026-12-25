@@ -14,7 +14,7 @@ public class GliderPlayerRenderHandler {
     @SubscribeEvent
     public void onPlayerBodyRender(PlayerBodyRenderEvent evt) {
         final AbstractClientPlayer player = evt.player;
-        final EntityHangGlider glider = OpenBlocks.proxy.getHangGliderManager().getGlider(player);
+        final EntityHangGlider glider = OpenBlocks.clientProxy().getHangGliderManager().getGlider(player);
         if (glider != null && glider.isDeployed()) {
             player.limbSwing = 0f;
             player.prevLimbSwingAmount = 0f;

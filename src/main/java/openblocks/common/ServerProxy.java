@@ -6,8 +6,6 @@ import net.minecraft.world.World;
 import net.minecraftforge.fluids.Fluid;
 
 import openblocks.IOpenBlocksProxy;
-import openblocks.client.HangGliderManager;
-import openblocks.client.renderer.HeightMapRenderer;
 
 public class ServerProxy implements IOpenBlocksProxy {
 
@@ -34,16 +32,6 @@ public class ServerProxy implements IOpenBlocksProxy {
     @Override
     public int getParticleSettings() {
         return 3; // really no particles
-    }
-
-    @Override
-    public HangGliderManager getHangGliderManager() {
-        return null;
-    }
-
-    @Override
-    public HeightMapRenderer getHeightMapRenderer() {
-        return null;
     }
 
 }

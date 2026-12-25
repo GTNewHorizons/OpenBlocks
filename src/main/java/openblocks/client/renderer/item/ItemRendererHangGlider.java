@@ -28,7 +28,7 @@ public class ItemRendererHangGlider implements IItemRenderer {
     @Override
     public void renderItem(ItemRenderType type, ItemStack stack, Object... data) {
         EntityLivingBase par1EntityLiving = (EntityLivingBase) data[1];
-        if (OpenBlocks.proxy.getHangGliderManager().getGlider(par1EntityLiving) != null) return;
+        if (OpenBlocks.clientProxy().getHangGliderManager().getGlider(par1EntityLiving) != null) return;
         IIcon icon = par1EntityLiving.getItemIcon(stack, 0);
 
         if (icon == null) return;

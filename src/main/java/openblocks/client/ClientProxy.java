@@ -338,12 +338,10 @@ public class ClientProxy implements IOpenBlocksProxy {
         if (icon != null) spawnParticle(new FXLiquidSpray(worldObj, icon, x, y, z, scale, gravity, velocity));
     }
 
-    @Override
     public HangGliderManager getHangGliderManager() {
         return hangGliderManager;
     }
 
-    @Override
     public HeightMapRenderer getHeightMapRenderer() {
         return heightMapRenderer;
     }

@@ -48,7 +48,7 @@ public class TileEntityProjectorRenderer extends TileEntitySpecialRenderer {
             HeightMapData data = MapDataManager.getMapData(projector.getWorldObj(), mapId);
             if (data.isValid()) {
                 GL11.glTranslatef(0, 1, 0);
-                OpenBlocks.proxy.getHeightMapRenderer().render(mapId, data);
+                OpenBlocks.clientProxy().getHeightMapRenderer().render(mapId, data);
             }
         }
     }

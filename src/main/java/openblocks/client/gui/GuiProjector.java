@@ -121,7 +121,7 @@ public class GuiProjector extends BaseGuiContainer<ContainerProjector> {
 
                 GL11.glRotated(90 * container.rotation(), 0, 1, 0);
                 GL11.glTranslated(-0.5, -mapHeight, -0.5);
-                OpenBlocks.proxy.getHeightMapRenderer().render(mapId, data);
+                OpenBlocks.clientProxy().getHeightMapRenderer().render(mapId, data);
                 GL11.glDisable(GL11.GL_LIGHTING);
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 drawLevels();
