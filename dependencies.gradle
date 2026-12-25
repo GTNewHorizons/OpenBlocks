@@ -8,6 +8,7 @@ dependencies {
     compileOnly("com.github.GTNewHorizons:Backhand:1.9.0:dev") { transitive = false }
     compileOnly('curse.maven:computercraft-67504:2269339')
     compileOnly('com.github.GTNewHorizons:Mobs-Info:0.6.0-GTNH:dev')
+    compileOnly('com.github.GTNewHorizons:Postea:1.4.0:dev')
     compileOnly('openperipheral:OpenPeripheralCore-API:3.4.1')
     compileOnly("ganymedes01.etfuturum:Et-Futurum-Requiem:2.6.48-GTNH:dev") { transitive = false }
 
