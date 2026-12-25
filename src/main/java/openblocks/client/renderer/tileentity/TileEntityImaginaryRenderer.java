@@ -26,11 +26,6 @@ public class TileEntityImaginaryRenderer extends TileEntitySpecialRenderer {
         public Integer pencilDisplayList;
         public Integer crayonDisplayList;
 
-        @Override
-        public void finalize() {
-            clear();
-        }
-
         private void clear() {
             if (crayonDisplayList != null) {
                 GL11.glDeleteLists(crayonDisplayList, 1);

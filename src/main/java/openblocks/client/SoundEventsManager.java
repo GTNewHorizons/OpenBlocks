@@ -15,6 +15,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.client.event.sound.PlaySoundEvent17;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.world.WorldEvent;
 
 import org.lwjgl.opengl.GL11;
 
@@ -22,6 +23,8 @@ import com.google.common.collect.Lists;
 
 import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+import cpw.mods.fml.common.network.FMLNetworkEvent;
 import openblocks.Config;
 import openblocks.client.Icons.IDrawableIcon;
 import openblocks.common.item.ItemSonicGlasses;
@@ -32,14 +35,11 @@ import openmods.utils.render.RenderUtils;
 
 public class SoundEventsManager {
 
-    private SoundEventsManager() {}
-
     public void init() {
         icons.registerDefaults();
         MinecraftForge.EVENT_BUS.register(icons);
     }
 
-    public static final SoundEventsManager instance = new SoundEventsManager();
     public final SoundIconRegistry icons = new SoundIconRegistry();
 
     private static class SoundEvent {
@@ -112,7 +112,30 @@ public class SoundEventsManager {
         if (evt.category.equals("glasses")) notPumpkinOverlay.invalidate();
     }
 
-    public void tickUpdate() {
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent evt) {
+        // must also run without the glasses on, otherwise remaining events never expire
+        if (evt.phase == TickEvent.Phase.START) tickUpdate();
+    }
+
+    @SubscribeEvent
+    public void onWorldUnload(WorldEvent.Unload evt) {
+        if (evt.world.isRemote) clearEvents();
+    }
+
+    @SubscribeEvent
+    public void onDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent evt) {
+        // event is fired from the network thread
+        Minecraft.getMinecraft().func_152344_a(this::clearEvents);
+    }
+
+    private void clearEvents() {
+        synchronized (events) {
+            events.clear();
+        }
+    }
+
+    private void tickUpdate() {
         synchronized (events) {
             final SoundHandler handler = Minecraft.getMinecraft().getSoundHandler();
             Iterator<SoundEvent> it = events.iterator();

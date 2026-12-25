@@ -37,6 +37,7 @@ import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.VillagerRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import openblocks.client.ClientProxy;
 import openblocks.common.CommandInventory;
 import openblocks.common.DonationUrlManager;
 import openblocks.common.ElevatorActionHandler;
@@ -245,7 +246,16 @@ public class OpenBlocks {
     public static OpenBlocks instance;
 
     @SidedProxy(clientSide = OpenBlocks.PROXY_CLIENT, serverSide = OpenBlocks.PROXY_SERVER)
-    public static IOpenBlocksProxy proxy;
+    private static IOpenBlocksProxy proxy;
+
+    public static IOpenBlocksProxy proxy() {
+        return proxy;
+    }
+
+    @SideOnly(Side.CLIENT)
+    public static ClientProxy clientProxy() {
+        return (ClientProxy) proxy;
+    }
 
     private final ApiSetup apiSetup = new ApiSetup();
 
