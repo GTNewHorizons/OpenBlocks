@@ -74,7 +74,7 @@ public class TileEntityXPShower extends SyncedTileEntity implements INeighbourAw
     }
 
     private void trySpawnParticles() {
-        final int particleLevel = OpenBlocks.proxy.getParticleSettings();
+        final int particleLevel = OpenBlocks.proxy().getParticleSettings();
 
         if (particleLevel == 0 || (particleLevel == 1 && worldObj.rand.nextInt(3) == 0)) {
             particleSpawnTimer = particleSpawnerActive.get() ? 10 : particleSpawnTimer - 1;
@@ -84,7 +84,7 @@ public class TileEntityXPShower extends SyncedTileEntity implements INeighbourAw
                         (worldObj.rand.nextDouble() - 0.5) * 0.05,
                         0,
                         (worldObj.rand.nextDouble() - 0.5) * 0.05);
-                OpenBlocks.proxy.spawnLiquidSpray(
+                OpenBlocks.proxy().spawnLiquidSpray(
                         worldObj,
                         OpenBlocks.Fluids.xpJuice,
                         xCoord + 0.5d,

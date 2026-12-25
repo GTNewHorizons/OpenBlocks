@@ -8,8 +8,8 @@ import net.minecraftforge.client.MinecraftForgeClient;
 
 import org.lwjgl.opengl.GL11;
 
+import openblocks.OpenBlocks;
 import openblocks.client.model.ModelProjector;
-import openblocks.client.renderer.HeightMapRenderer;
 import openblocks.common.HeightMapData;
 import openblocks.common.MapDataManager;
 import openblocks.common.tileentity.TileEntityProjector;
@@ -48,7 +48,7 @@ public class TileEntityProjectorRenderer extends TileEntitySpecialRenderer {
             HeightMapData data = MapDataManager.getMapData(projector.getWorldObj(), mapId);
             if (data.isValid()) {
                 GL11.glTranslatef(0, 1, 0);
-                HeightMapRenderer.instance.render(mapId, data);
+                OpenBlocks.clientProxy().getHeightMapRenderer().render(mapId, data);
             }
         }
     }
