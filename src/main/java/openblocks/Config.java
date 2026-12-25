@@ -375,6 +375,13 @@ public class Config {
             comment = "Maximal height where grave should be spawned (default value selected to prevent spawning in bedrock)")
     public static int maxGraveY = 255 - 6;
 
+    @OnLineModifiable
+    @ConfigProperty(
+            category = "graves",
+            name = "automaticallyClearDeathpoint",
+            comment = "Automatically clear Journeymap deathpoint upon retrieving your grave")
+    public static boolean clearJMDeathpoint = true;
+
     @ConfigProperty(category = "features", name = "explosiveEnchantmentId", comment = "Id of explosive enchantment")
     public static int explosiveEnchantmentId = 211;
 
