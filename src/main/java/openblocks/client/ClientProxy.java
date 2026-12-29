@@ -23,6 +23,7 @@ import openblocks.OpenBlocks;
 import openblocks.client.bindings.KeyInputHandler;
 import openblocks.client.fx.FXLiquidSpray;
 import openblocks.client.model.ModelCraneBackpack;
+import openblocks.client.renderer.HeightMapRenderer;
 import openblocks.client.renderer.block.BlockCanvasRenderer;
 import openblocks.client.renderer.block.BlockGuideRenderer;
 import openblocks.client.renderer.block.BlockPaintCanRenderer;
@@ -66,6 +67,7 @@ import openblocks.client.renderer.tileentity.TileEntityVillageHighlighterRendere
 import openblocks.client.renderer.tileentity.TileEntityXPShowerRenderer;
 import openblocks.client.renderer.tileentity.guide.TileEntityBuilderGuideRenderer;
 import openblocks.client.renderer.tileentity.guide.TileEntityGuideRenderer;
+import openblocks.common.ModPresence;
 import openblocks.common.block.BlockGuide;
 import openblocks.common.entity.EntityCartographer;
 import openblocks.common.entity.EntityGoldenEye;
@@ -96,6 +98,7 @@ import openblocks.common.tileentity.TileEntityVacuumHopper;
 import openblocks.common.tileentity.TileEntityVillageHighlighter;
 import openblocks.common.tileentity.TileEntityXPShower;
 import openblocks.enchantments.flimflams.LoreFlimFlam;
+import openblocks.events.GraveRetrievedNetworkEvent;
 import openmods.entity.EntityBlock;
 import openmods.entity.renderer.EntityBlockRenderer;
 import openmods.renderer.BlockRenderingHandler;
@@ -105,11 +108,16 @@ import openmods.renderer.RotatedBlockRenderer;
 
 public class ClientProxy implements IOpenBlocksProxy {
 
-    public ClientProxy() {}
-
     private static final ResourceLocation RADIO_VILLAGER_TEXTURE = new ResourceLocation(
             "openblocks",
             "textures/models/king-ish.png");
+
+    private final HangGliderManager hangGliderManager = new HangGliderManager();
+    private final HeightMapRenderer heightMapRenderer = new HeightMapRenderer();
+    private final SoundEventsManager soundEventsManager = new SoundEventsManager();
+    private JMDeathpointRemover jmDeathpointRemover;
+
+    public ClientProxy() {}
 
     public static class Icons {
 
@@ -142,14 +150,32 @@ public class ClientProxy implements IOpenBlocksProxy {
 
     @Override
     public void init() {
-        FMLCommonHandler.instance().bus().register(new ClientTickHandler());
+        FMLCommonHandler.instance().bus().register(hangGliderManager);
+        MinecraftForge.EVENT_BUS.register(hangGliderManager);
+        FMLCommonHandler.instance().bus().register(heightMapRenderer);
+        MinecraftForge.EVENT_BUS.register(heightMapRenderer);
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new EntityMiniMe.OwnerChangeHandler());
+        if (ModPresence.JOURNEYMAP_WAYPOINT_API) {
+            jmDeathpointRemover = new JMDeathpointRemover();
+        }
+    }
+
+    @SubscribeEvent
+    public void onGraveRetrieved(GraveRetrievedNetworkEvent evt) {
+        if (jmDeathpointRemover != null) {
+            jmDeathpointRemover.removeMatchingDeathpoint(
+                    evt.getOwnerId(),
+                    evt.getDimension(),
+                    evt.getDeathTime(),
+                    evt.getX(),
+                    evt.getZ());
+        }
     }
 
     @Override
     public void postInit() {
-        SoundEventsManager.instance.init();
+        soundEventsManager.init();
     }
 
     @Override
@@ -248,7 +274,8 @@ public class ClientProxy implements IOpenBlocksProxy {
         }
 
         if (OpenBlocks.Items.sonicGlasses != null) {
-            MinecraftForge.EVENT_BUS.register(SoundEventsManager.instance);
+            FMLCommonHandler.instance().bus().register(soundEventsManager);
+            MinecraftForge.EVENT_BUS.register(soundEventsManager);
         }
 
         if (OpenBlocks.Items.craneBackpack != null) {
@@ -309,5 +336,13 @@ public class ClientProxy implements IOpenBlocksProxy {
     public void spawnParticleSpray(World worldObj, IIcon icon, double x, double y, double z, float scale, float gravity,
             Vec3 velocity) {
         if (icon != null) spawnParticle(new FXLiquidSpray(worldObj, icon, x, y, z, scale, gravity, velocity));
+    }
+
+    public HangGliderManager getHangGliderManager() {
+        return hangGliderManager;
+    }
+
+    public HeightMapRenderer getHeightMapRenderer() {
+        return heightMapRenderer;
     }
 }

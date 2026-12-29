@@ -37,6 +37,7 @@ import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.VillagerRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import openblocks.client.ClientProxy;
 import openblocks.common.CommandInventory;
 import openblocks.common.DonationUrlManager;
 import openblocks.common.ElevatorActionHandler;
@@ -187,6 +188,7 @@ import openblocks.enchantments.flimflams.SquidFilmFlam;
 import openblocks.enchantments.flimflams.TeleportFlimFlam;
 import openblocks.enchantments.flimflams.UselessToolFlimFlam;
 import openblocks.events.ElevatorActionEvent;
+import openblocks.events.GraveRetrievedNetworkEvent;
 import openblocks.events.PlayerActionEvent;
 import openblocks.integration.ModuleAdapters;
 import openblocks.integration.ModuleTurtles;
@@ -244,7 +246,16 @@ public class OpenBlocks {
     public static OpenBlocks instance;
 
     @SidedProxy(clientSide = OpenBlocks.PROXY_CLIENT, serverSide = OpenBlocks.PROXY_SERVER)
-    public static IOpenBlocksProxy proxy;
+    private static IOpenBlocksProxy proxy;
+
+    public static IOpenBlocksProxy proxy() {
+        return proxy;
+    }
+
+    @SideOnly(Side.CLIENT)
+    public static ClientProxy clientProxy() {
+        return (ClientProxy) proxy;
+    }
 
     private final ApiSetup apiSetup = new ApiSetup();
 
@@ -614,7 +625,7 @@ public class OpenBlocks {
         NetworkEventManager.INSTANCE.startRegistration().register(MapDataManager.MapDataRequestEvent.class)
                 .register(MapDataManager.MapDataResponseEvent.class).register(MapDataManager.MapUpdatesEvent.class)
                 .register(ElevatorActionEvent.class).register(PlayerActionEvent.class)
-                .register(EntityMiniMe.OwnerChangeEvent.class);
+                .register(EntityMiniMe.OwnerChangeEvent.class).register(GraveRetrievedNetworkEvent.class);
 
         RpcCallDispatcher.INSTANCE.startRegistration().registerInterface(IRotatable.class)
                 .registerInterface(IStencilCrafter.class).registerInterface(IColorChanger.class)
