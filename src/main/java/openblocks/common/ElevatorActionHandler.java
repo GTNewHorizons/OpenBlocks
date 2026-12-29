@@ -117,7 +117,7 @@ public class ElevatorActionHandler {
                     for (int i = minX; i <= maxX; i++) {
                         for (int j = minZ; j <= maxZ; j++) {
                             if (!world.isAirBlock(i, result.level + 1, j)
-                                    || !world.isAirBlock(j, result.level + 2, j)) {
+                                    || !world.isAirBlock(i, result.level + 2, j)) {
                                 canSafelyTeleport = false;
                                 break;
                             }
@@ -162,25 +162,37 @@ public class ElevatorActionHandler {
 
     @SubscribeEvent
     public void onElevatorEvent(ElevatorActionEvent evt) {
-        final World world = evt.getWorld();
+        final EntityPlayer player = evt.sender;
+        if (player == null || player.ridingEntity != null) return;
+
+        final World world = player.worldObj;
         final int x = evt.xCoord;
         final int y = evt.yCoord;
         final int z = evt.zCoord;
 
+        if (world.provider.dimensionId != evt.dimension || !isAbove(player, world, x, y, z)) return;
         if (!(world.getBlock(x, y, z) instanceof IElevatorBlock)) return;
 
-        if (evt.sender != null) {
-            if (evt.sender.ridingEntity != null) return;
-
-            switch (evt.type) {
-                case JUMP:
-                    activate(evt.sender, world, x, y, z, ForgeDirection.UP);
-                    break;
-                case SNEAK:
-                    activate(evt.sender, world, x, y, z, ForgeDirection.DOWN);
-                    break;
-            }
+        switch (evt.type) {
+            case JUMP:
+                activate(player, world, x, y, z, ForgeDirection.UP);
+                break;
+            case SNEAK:
+                activate(player, world, x, y, z, ForgeDirection.DOWN);
+                break;
         }
+    }
+
+    // Only air between the player and the elevator, see onPlayerMovement. Leaves room for lag and for high jumps.
+    private static boolean isAbove(EntityPlayer player, World world, int x, int y, int z) {
+        final double feet = player.boundingBox.minY;
+        if (feet < y || feet > y + 8) return false;
+        if (Math.abs(player.posX - x - 0.5) > 1.5 || Math.abs(player.posZ - z - 0.5) > 1.5) return false;
+        if (!world.blockExists(x, y, z)) return false;
+
+        for (int i = y + 1; i < MathHelper.floor_double(feet); i++) if (!world.isAirBlock(x, i, z)) return false;
+
+        return true;
     }
 
     @SubscribeEvent
