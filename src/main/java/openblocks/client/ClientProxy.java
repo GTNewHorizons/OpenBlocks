@@ -66,6 +66,7 @@ import openblocks.client.renderer.tileentity.TileEntityVillageHighlighterRendere
 import openblocks.client.renderer.tileentity.TileEntityXPShowerRenderer;
 import openblocks.client.renderer.tileentity.guide.TileEntityBuilderGuideRenderer;
 import openblocks.client.renderer.tileentity.guide.TileEntityGuideRenderer;
+import openblocks.common.ModPresence;
 import openblocks.common.block.BlockGuide;
 import openblocks.common.entity.EntityCartographer;
 import openblocks.common.entity.EntityGoldenEye;
@@ -96,6 +97,7 @@ import openblocks.common.tileentity.TileEntityVacuumHopper;
 import openblocks.common.tileentity.TileEntityVillageHighlighter;
 import openblocks.common.tileentity.TileEntityXPShower;
 import openblocks.enchantments.flimflams.LoreFlimFlam;
+import openblocks.events.GraveRetrievedNetworkEvent;
 import openmods.entity.EntityBlock;
 import openmods.entity.renderer.EntityBlockRenderer;
 import openmods.renderer.BlockRenderingHandler;
@@ -110,6 +112,8 @@ public class ClientProxy implements IOpenBlocksProxy {
     private static final ResourceLocation RADIO_VILLAGER_TEXTURE = new ResourceLocation(
             "openblocks",
             "textures/models/king-ish.png");
+
+    private JMDeathpointRemover jmDeathpointRemover;
 
     public static class Icons {
 
@@ -145,6 +149,21 @@ public class ClientProxy implements IOpenBlocksProxy {
         FMLCommonHandler.instance().bus().register(new ClientTickHandler());
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new EntityMiniMe.OwnerChangeHandler());
+        if (ModPresence.JOURNEYMAP_WAYPOINT_API) {
+            jmDeathpointRemover = new JMDeathpointRemover();
+        }
+    }
+
+    @SubscribeEvent
+    public void onGraveRetrieved(GraveRetrievedNetworkEvent evt) {
+        if (jmDeathpointRemover != null) {
+            jmDeathpointRemover.removeMatchingDeathpoint(
+                    evt.getOwnerId(),
+                    evt.getDimension(),
+                    evt.getDeathTime(),
+                    evt.getX(),
+                    evt.getZ());
+        }
     }
 
     @Override

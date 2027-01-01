@@ -187,6 +187,7 @@ import openblocks.enchantments.flimflams.SquidFilmFlam;
 import openblocks.enchantments.flimflams.TeleportFlimFlam;
 import openblocks.enchantments.flimflams.UselessToolFlimFlam;
 import openblocks.events.ElevatorActionEvent;
+import openblocks.events.GraveRetrievedNetworkEvent;
 import openblocks.events.PlayerActionEvent;
 import openblocks.integration.ModuleAdapters;
 import openblocks.integration.ModuleTurtles;
@@ -614,7 +615,7 @@ public class OpenBlocks {
         NetworkEventManager.INSTANCE.startRegistration().register(MapDataManager.MapDataRequestEvent.class)
                 .register(MapDataManager.MapDataResponseEvent.class).register(MapDataManager.MapUpdatesEvent.class)
                 .register(ElevatorActionEvent.class).register(PlayerActionEvent.class)
-                .register(EntityMiniMe.OwnerChangeEvent.class);
+                .register(EntityMiniMe.OwnerChangeEvent.class).register(GraveRetrievedNetworkEvent.class);
 
         RpcCallDispatcher.INSTANCE.startRegistration().registerInterface(IRotatable.class)
                 .registerInterface(IStencilCrafter.class).registerInterface(IColorChanger.class)
