@@ -127,7 +127,7 @@ public class TileEntitySprinkler extends SyncedTileEntity
     private void sprayParticles() {
         if (tank.getFluidAmount() > 0) {
             // 0 = All, 1 = Decreased, 2 = Minimal
-            final int particleSetting = OpenBlocks.proxy.getParticleSettings();
+            final int particleSetting = OpenBlocks.proxy().getParticleSettings();
             if (particleSetting > 2) return;
 
             final int fillFactor = SPRINKER_MOD[particleSetting];
@@ -152,7 +152,7 @@ public class TileEntitySprinkler extends SyncedTileEntity
                 Vec3 vec = Vec3
                         .createVectorHelper(forwardVelocityX + sideVelocityX, 0.35, forwardVelocityZ + sideVelocityZ);
 
-                OpenBlocks.proxy.spawnLiquidSpray(
+                OpenBlocks.proxy().spawnLiquidSpray(
                         worldObj,
                         tank.getFluid().getFluid(),
                         xCoord + 0.5 + (outletPosition * 0.6 * blockYawRotation.offsetX),

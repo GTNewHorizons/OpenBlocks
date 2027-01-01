@@ -200,9 +200,12 @@ public class TrophyHandler {
                 e.posZ = z;
 
                 synchronized (e) {
-                    e.worldObj = world;
-                    ((EntityLiving) e).playLivingSound();
-                    e.worldObj = null;
+                    try {
+                        e.worldObj = world;
+                        ((EntityLiving) e).playLivingSound();
+                    } finally {
+                        e.worldObj = null;
+                    }
                 }
             }
         }
